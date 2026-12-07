@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "version": "0.1.0-rc.3",
+      "date": "2026-12-07",
+      "entries": [
+        {
+          "type": "fix",
+          "text": "render banner styles, shield from MAN theme"
+        }
+      ]
+    },
+    {
       "version": "0.1.0-rc.2",
       "date": "2026-12-07",
       "entries": [
