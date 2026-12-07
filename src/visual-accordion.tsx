@@ -12,7 +12,7 @@ import { useHotStyle } from "@shared/hot-style";
 import { AccordionValue } from "./accordion-value";
 import { RichContent } from "./rich-content";
 import richContentCss from "./styles/rich-content.scss";
-import "./visual-accordion.scss";
+import accordionCss from "./styles/visual-accordion.scss";
 
 export interface VisualAccordionProps {
   config: AccordionValue;
@@ -22,6 +22,7 @@ export function VisualAccordion({ config }: VisualAccordionProps): ReactElement 
   const id = `visual-accordion-${useId().replace(/:/g, "")}`;
   const [openItems, setOpenItems] = useState<Set<string>>(() => new Set());
   const contentCss = useHotStyle(richContentCss, "visual-accordion", "styles/rich-content.scss");
+  const bannerCss = useHotStyle(accordionCss, "visual-accordion", "styles/visual-accordion.scss");
 
   useEffect(() => {
     setOpenItems((previous) => {
@@ -46,7 +47,7 @@ export function VisualAccordion({ config }: VisualAccordionProps): ReactElement 
 
   return (
     <>
-      <style>{contentCss}</style>
+      <style>{`${bannerCss}\n${contentCss}`}</style>
       <div className="visual-accordion">
       {config.items.map((item) => {
         const triggerId = `${id}-trigger-${item.id}`;
@@ -54,7 +55,13 @@ export function VisualAccordion({ config }: VisualAccordionProps): ReactElement 
         const isOpen = openItems.has(item.id);
         const media = item.media;
 
-        const playOnHover = (event: React.PointerEvent<HTMLButtonElement>): void => {
+        const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          toggle(item.id);
+        };
+
+        const playOnHover = (event: React.PointerEvent<HTMLDivElement>): void => {
           if (event.pointerType !== "mouse") return;
           if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
           const video = event.currentTarget.querySelector("video");
@@ -63,7 +70,7 @@ export function VisualAccordion({ config }: VisualAccordionProps): ReactElement 
             console.warn("Video konnte beim Hover nicht abgespielt werden.", error);
           });
         };
-        const stopOnLeave = (event: React.PointerEvent<HTMLButtonElement>): void => {
+        const stopOnLeave = (event: React.PointerEvent<HTMLDivElement>): void => {
           const video = event.currentTarget.querySelector("video");
           if (video === null) return;
           video.pause();
@@ -72,14 +79,17 @@ export function VisualAccordion({ config }: VisualAccordionProps): ReactElement 
 
         return (
           <section className="visual-accordion__item" key={item.id}>
-            <h2 className="visual-accordion__heading">
-              <button
+            {/* Kein h2/button: das MAN-Theme setzt auf beide globale Regeln mit !important. */}
+            <div className="visual-accordion__heading" role="heading" aria-level={2}>
+              <div
                 id={triggerId}
-                type="button"
+                role="button"
+                tabIndex={0}
                 className="visual-accordion__trigger"
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => toggle(item.id)}
+                onKeyDown={onKeyDown}
                 onPointerEnter={playOnHover}
                 onPointerLeave={stopOnLeave}
                 onPointerCancel={stopOnLeave}
@@ -108,8 +118,8 @@ export function VisualAccordion({ config }: VisualAccordionProps): ReactElement 
                 <span className="visual-accordion__toggle" aria-hidden="true">
                   <ChevronDown />
                 </span>
-              </button>
-            </h2>
+              </div>
+            </div>
             <div
               id={panelId}
               className="visual-accordion__panel"

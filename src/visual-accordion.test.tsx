@@ -122,4 +122,25 @@ describe("VisualAccordion", () => {
       else Object.defineProperty(window, "matchMedia", { configurable: true, value: originalMatchMedia });
     }
   });
+  it("brings its own banner styles instead of relying on the host page", () => {
+    const { container } = render(<VisualAccordion config={makeConfig(false)} />);
+    const css = Array.from(container.querySelectorAll("style"), (style) => style.textContent ?? "").join("\n");
+
+    expect(css).toMatch(/\.visual-accordion__trigger\s*\{/);
+    expect(css).toMatch(/\.visual-accordion__media\s*\{[^}]*object-fit:\s*cover/);
+  });
+
+  it("keeps the MAN theme's global button and heading rules off the banner", async () => {
+    const user = userEvent.setup();
+    render(<VisualAccordion config={makeConfig(false)} />);
+    const trigger = screen.getByRole("button", { name: /Effizienz/ });
+
+    expect(trigger.tagName).not.toBe("BUTTON");
+    expect(screen.getByRole("heading", { level: 2, name: /Effizienz/ }).tagName).not.toBe("H2");
+    expect(trigger).toHaveAttribute("tabindex", "0");
+
+    trigger.focus();
+    await user.keyboard(" ");
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+  });
 });

@@ -1,0 +1,200 @@
+// Copyright 2026, MHP Management und IT-Beratung GmbH and contributors.
+// Licensed under the Apache License, Version 2.0 (the "License");
+// You may not use this file except in compliance with the License.
+
+// Das Widget liegt im Light DOM der Seite. Das MAN-Theme setzt globale Regeln
+// für `img`, `video` und Typografie teils mit `!important`; die Deklarationen,
+// die das Banner tragen, setzen sich deshalb ebenfalls mit `!important` durch.
+
+@use "@shared/stylings/man-tokens" as *;
+
+// Staffbase-Spalten sind oft schmaler als das Fenster: Umbrüche richten sich
+// nach der Breite des Widgets, nicht nach dem Viewport.
+.visual-accordion {
+  container-type: inline-size;
+  display: grid;
+  width: 100%;
+  gap: 4px;
+  min-width: 0;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+}
+
+.visual-accordion__item {
+  min-width: 0;
+}
+
+.visual-accordion__heading {
+  margin: 0;
+}
+
+.visual-accordion__trigger {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: clamp(180px, 18vw, 290px);
+  align-items: center;
+  gap: 24px;
+  overflow: hidden;
+  padding: 32px clamp(20px, 4.7vw, 76px);
+  background: man(surface-invers);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.visual-accordion__trigger:focus:not(:focus-visible) {
+  outline: none !important;
+}
+
+.visual-accordion__trigger:focus-visible {
+  z-index: 1;
+  outline: 3px solid #fff !important;
+  outline-offset: -6px !important;
+}
+
+.visual-accordion__media,
+.visual-accordion__scrim {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+.visual-accordion__media {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  transition: transform man(duration-slow) man(ease);
+}
+
+.visual-accordion__trigger:hover .visual-accordion__media {
+  transform: scale(1.02);
+}
+
+.visual-accordion__scrim {
+  background: linear-gradient(90deg, rgb(0 0 0 / 55%) 0%, rgb(0 0 0 / 25%) 45%, rgb(0 0 0 / 0%) 75%);
+  pointer-events: none;
+}
+
+.visual-accordion__copy,
+.visual-accordion__toggle {
+  position: relative;
+  z-index: 1;
+}
+
+.visual-accordion__copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  max-width: 40em;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 35%);
+}
+
+.visual-accordion__title {
+  @include man-type("display-s", true);
+  color: #fff !important;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.visual-accordion__subtitle {
+  @include man-type("body-l", true);
+  color: #fff !important;
+}
+
+.visual-accordion__toggle {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  margin-left: auto;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 20%);
+  color: #fff;
+  transition: background-color man(duration) man(ease), color man(duration) man(ease);
+}
+
+.visual-accordion__trigger:hover .visual-accordion__toggle,
+.visual-accordion__trigger[aria-expanded="true"] .visual-accordion__toggle {
+  background: #fff;
+  color: man(text);
+}
+
+.visual-accordion__toggle svg {
+  width: 24px;
+  height: 24px;
+  transition: transform man(duration) man(ease);
+}
+
+.visual-accordion__trigger[aria-expanded="true"] .visual-accordion__toggle svg {
+  transform: rotate(180deg);
+}
+
+.visual-accordion__panel {
+  padding: 32px clamp(20px, 4.7vw, 76px) 40px;
+}
+
+.visual-accordion__panel[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visual-accordion__media,
+  .visual-accordion__toggle,
+  .visual-accordion__toggle svg {
+    transition: none;
+  }
+
+  .visual-accordion__trigger:hover .visual-accordion__media {
+    transform: none;
+  }
+}
+
+@container (max-width: 640px) {
+  .visual-accordion__trigger {
+    min-height: 180px;
+    gap: 12px;
+    padding: 20px;
+  }
+
+  .visual-accordion__title {
+    @include man-type("h3", true);
+  }
+
+  .visual-accordion__subtitle {
+    @include man-type("body-s", true);
+  }
+
+  .visual-accordion__toggle {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+
+  .visual-accordion__panel {
+    padding: 24px 20px 32px;
+  }
+}
+
+@container (max-width: 360px) {
+  .visual-accordion__title {
+    @include man-type("h4", true);
+  }
+}
