@@ -1,0 +1,21 @@
+# Visual Accordion
+
+Za pomocą Visual Accordion można przedstawić kilka tematów w formie szerokich banerów graficznych lub
+wideo. Każdy baner zawiera tytuł, podtytuł oraz
+bogato sformatowaną treść w edytorze WYSIWYG, która pojawia się pod nim po otwarciu.
+
+## Co widzą czytelnicy
+
+Wszystkie wpisy są początkowo zamknięte. Kliknięcie lub naciśnięcie klawisza
+otwiera wybraną treść. Redakcja może określić, czy w danym momencie może być otwarta tylko jedna
+treść, czy też kilka jednocześnie.
+
+Filmy wyświetlają miniaturę i odtwarzają się bez dźwięku tylko wtedy, gdy kursor myszy
+znajduje się nad banerem. Na urządzeniach dotykowych odtwarzanie wideo nie rozpoczyna się.
+
+## Co widzisz w edytorze CMS
+
+Konfiguracja otwiera osobny edytor dla wpisów. Można tam
+edytować tytuł, podtytuł, obraz lub film, a także sformatowaną treść.
+Pasek formatowania obsługuje formaty akapitów, wyróżnienia, listy,
+wyrównanie, linki i kolory tekstu.
