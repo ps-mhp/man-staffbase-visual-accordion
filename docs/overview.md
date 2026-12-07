@@ -15,7 +15,8 @@ Videos zeigen ein Vorschaubild und spielen nur stumm, solange ein Mauszeiger
 
 ## Was Sie im CMS-Editor sehen
 
-Die Konfiguration öffnet einen eigenen Editor für die Einträge. Dort lassen
-sich Titel, Untertitel, Bild oder Video sowie formatierter Inhalt bearbeiten.
-Die Formatleiste unterstützt Absatzformate, Hervorhebungen, Listen,
-Ausrichtung, Links und Textfarben.
+Die Konfiguration öffnet den gewohnten Editor: links die Liste der Einträge,
+in der Mitte Titel, Untertitel, Visual und Inhalt des gewählten Eintrags,
+rechts die Einstellungen des Accordions. Die Formatleiste bietet die
+MAN Typo-Skala (H2 bis Body XS) wie im Staffbase-Editor, Hervorhebungen,
+Listen, Ausrichtung, Links, Textfarben und Bilder aus der Mediathek.

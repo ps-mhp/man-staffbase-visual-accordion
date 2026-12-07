@@ -2,7 +2,6 @@
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 
-@use "sass:map";
 @use "@shared/stylings/man-tokens" as *;
 
 .visual-accordion__content {
@@ -23,34 +22,46 @@
     margin: 0 0 man(space-3) !important;
   }
 
-  h1 {
+  p[data-typo="body-l"] {
+    @include man-type("body-l", true);
+  }
+
+  p[data-typo="body-s"] {
+    @include man-type("body-s", true);
+  }
+
+  p[data-typo="body-xs"] {
+    @include man-type("caption", true);
+  }
+
+  h2 {
     @include man-type("h2", true);
     margin: man(space-5) 0 man(space-3) !important;
     color: man(text) !important;
   }
 
-  h2 {
+  h3 {
     @include man-type("h3", true);
     margin: man(space-5) 0 man(space-2) !important;
     color: man(text) !important;
   }
 
-  h3,
-  h4,
-  h5,
-  h6 {
+  h4 {
     @include man-type("h4", true);
     margin: man(space-4) 0 man(space-2) !important;
     color: man(text) !important;
   }
 
-  h5 {
-    font-size: map.get($man-type-scale, "body", "size") !important;
+  .visual-accordion__image {
+    margin: man(space-4) 0 !important;
+    padding: 0 !important;
   }
 
-  h6 {
-    font-size: map.get($man-type-scale, "body-s", "size") !important;
-    color: man(text-muted) !important;
+  .visual-accordion__image img {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    vertical-align: top;
   }
 
   blockquote {

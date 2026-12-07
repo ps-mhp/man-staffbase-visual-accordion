@@ -14,6 +14,7 @@ import {
   Code,
   Ellipsis,
   Highlighter,
+  ImagePlus,
   Italic,
   Keyboard,
   Link,
@@ -44,18 +45,15 @@ import { ToolMenu, ToolMenuItem } from "@man/config-ui/toolbar/tool-menu";
 import { ToolSeparator, Toolbar } from "@man/config-ui/toolbar/toolbar";
 import { ColorMenu } from "./color-menu";
 import {
-  BLOCK_OPTIONS,
-  blockOptionOf,
+  OTHER_STYLES,
+  TYPO_SCALE,
   clearFormatting,
   currentAlign,
-  currentBlockType,
-  fontSizeOptions,
+  currentStyle,
   insertRule,
   linkAtSelection,
-  readFontSize,
   setAlign,
-  setBlockType,
-  setFontSize,
+  setStyle,
   setStyleMark,
   toggleMark,
 } from "./editor-commands";
@@ -96,6 +94,8 @@ export interface EditorToolbarProps {
   editor: PlateEditor;
   run: (change: () => void) => void;
   onLink: () => void;
+  /** Ohne bleibt der Knopf „Bild einfügen“ gesperrt. */
+  onImage?: () => void;
 }
 
 function ListButton({ type, label, icon }: { type: string; label: string; icon: IconComponent }): ReactElement {
@@ -144,27 +144,34 @@ function MoreMarksMenu({ editor, run, marks }: Pick<EditorToolbarProps, "editor"
   );
 }
 
-export function EditorToolbar({ editor, run, onLink }: EditorToolbarProps): ReactElement {
-  const blockType = currentBlockType(editor);
+export function EditorToolbar({ editor, run, onLink, onImage }: EditorToolbarProps): ReactElement {
   const align = currentAlign(editor);
   const marks = (editor.api.marks() ?? {}) as Record<string, unknown>;
-  const fontSize = readFontSize(marks.fontSize);
   const inLink = linkAtSelection(editor) !== undefined;
   const colorOf = (key: string): string | undefined => (typeof marks[key] === "string" ? (marks[key] as string) : undefined);
 
   return (
-    <Toolbar aria-label="Format" data-testid="visual-accordion-editor-toolbar">
+    <Toolbar aria-label="Format" className="sticky top-0 z-10 rounded-t-md" data-testid="visual-accordion-editor-toolbar">
       <ToolSelect
-        label="Absatzformat"
+        label="Schriftstil"
         className="min-w-[150px]"
-        value={blockOptionOf(blockType)}
-        onChange={(event) => run(() => setBlockType(editor, event.target.value))}
+        value={currentStyle(editor)}
+        onChange={(event) => run(() => setStyle(editor, event.target.value))}
       >
-        {BLOCK_OPTIONS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
+        <optgroup label="MAN Typo-Skala">
+          {TYPO_SCALE.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </optgroup>
+        <optgroup label="Weitere">
+          {OTHER_STYLES.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </optgroup>
       </ToolSelect>
       <ToolSeparator />
       {MARK_TOOLS.map(({ key, label, icon, shortcut }) => (
@@ -188,19 +195,13 @@ export function EditorToolbar({ editor, run, onLink }: EditorToolbarProps): Reac
         <ToolButton key={value} label={label} icon={icon} pressed={align === value} onClick={() => run(() => setAlign(editor, value))} />
       ))}
       <ToolSeparator />
+      <ToolButton label="Bild einfügen" icon={ImagePlus} disabled={onImage === undefined} onClick={onImage} />
       <ToolButton label="Trennlinie einfügen" icon={Minus} onClick={() => run(() => insertRule(editor))} />
       <ToolButton label={inLink ? "Link bearbeiten" : "Link einfügen"} icon={Link} onClick={onLink}>
         Link
       </ToolButton>
       <ToolButton label="Link entfernen" icon={Unlink} disabled={!inLink} onClick={() => run(() => unwrapLink(editor))} />
       <ToolSeparator />
-      <ToolSelect label="Schriftgröße" value={String(fontSize)} onChange={(event) => run(() => setFontSize(editor, Number(event.target.value)))}>
-        {fontSizeOptions(fontSize).map((size) => (
-          <option key={size} value={size}>
-            {size}
-          </option>
-        ))}
-      </ToolSelect>
       <ColorMenu
         label="Textfarbe"
         icon={Baseline}

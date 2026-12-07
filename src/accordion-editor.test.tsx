@@ -5,7 +5,8 @@
  */
 
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { ConfigShellProvider, type ConfigShellState } from "@man/config-ui";
 import { AccordionValue } from "./accordion-value";
 import { emptyValue } from "./editor-value";
 import { AccordionEditor } from "./accordion-editor";
@@ -14,92 +15,96 @@ jest.mock("@shared/media/media-picker", () => {
   const React = jest.requireActual("react") as typeof import("react");
   return {
     MediaPicker: ({ onSelect }: { onSelect: (media: unknown) => void }) =>
-      React.createElement(
-        "div",
-        null,
-        React.createElement("button", {
-          type: "button",
-          "aria-label": "Mock video auswählen",
-          onClick: () =>
-            onSelect({
-              id: "film",
-              fileName: "film.mov",
-              kind: "file",
-              type: "video",
-              url: "https://cdn.example.test/film.mp4",
-              previewUrl: "https://cdn.example.test/film-poster.jpg",
-            }),
-        }),
-        React.createElement("button", {
-          type: "button",
-          "aria-label": "Video ohne Poster auswählen",
-          onClick: () =>
-            onSelect({
-              id: "pending",
-              fileName: "pending.mov",
-              kind: "file",
-              type: "video",
-              url: "https://cdn.example.test/pending.mp4",
-            }),
-        }),
-      ),
+      React.createElement("button", {
+        type: "button",
+        "aria-label": "Mock Video auswählen",
+        onClick: () =>
+          onSelect({
+            id: "film",
+            fileName: "film.mov",
+            kind: "file",
+            type: "video",
+            url: "https://cdn.example.test/film.mp4",
+          }),
+      }),
   };
 });
 
-it("edits item fields, global multi-open behavior, and video media from the shared picker", () => {
-  const value: AccordionValue = {
-    allowMultiple: false,
-    items: [{ id: "one", title: "Alt", subtitle: "Untertitel", media: null, content: emptyValue() }],
-  };
-  const onChange = jest.fn();
-  render(<AccordionEditor value={value} onChange={onChange} />);
+const shellState: ConfigShellState = {
+  view: "editor",
+  setView: () => undefined,
+  preview: true,
+  issuesVisible: false,
+};
+
+const twoItems = (): AccordionValue => ({
+  allowMultiple: false,
+  items: [
+    { id: "one", title: "Eins", subtitle: "Erster", media: null, content: emptyValue() },
+    { id: "two", title: "Zwei", subtitle: "", media: { type: "image", url: "https://cdn.example.test/b.jpg" }, content: emptyValue() },
+  ],
+});
+
+function setup(initial: AccordionValue): { latest: () => AccordionValue } {
+  const onChange = jest.fn<void, [AccordionValue]>();
+  function Live(): React.ReactElement {
+    const [value, setValue] = React.useState(initial);
+    return (
+      <ConfigShellProvider value={shellState}>
+        <AccordionEditor
+          value={value}
+          onChange={(next) => {
+            onChange(next);
+            setValue(next);
+          }}
+        />
+      </ConfigShellProvider>
+    );
+  }
+  render(<Live />);
+  return { latest: () => onChange.mock.calls[onChange.mock.calls.length - 1]![0] };
+}
+
+it("lists the entries in the shared sidebar and edits the selected one", () => {
+  const { latest } = setup(twoItems());
+
+  const list = screen.getByRole("grid", { name: "Einträge" });
+  expect(within(list).getAllByRole("row").map((row) => row.textContent)).toEqual([
+    expect.stringContaining("Eins"),
+    expect.stringContaining("Zwei"),
+  ]);
+  expect(screen.getByRole("heading", { name: "Eintrag 1 von 2" })).toBeInTheDocument();
+
+  fireEvent.click(within(list).getByText("Zwei"));
+  expect(screen.getByRole("heading", { name: "Eintrag 2 von 2" })).toBeInTheDocument();
 
   fireEvent.change(screen.getByLabelText("Titel"), { target: { value: "Neu" } });
-  expect(onChange).toHaveBeenLastCalledWith(
-    expect.objectContaining({ items: [expect.objectContaining({ id: "one", title: "Neu" })] }),
-  );
-
-  fireEvent.click(screen.getByLabelText("Mehrere Einträge gleichzeitig öffnen"));
-  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ allowMultiple: true }));
-
-  fireEvent.click(screen.getByRole("button", { name: "Video oder Bild auswählen" }));
-  fireEvent.click(screen.getByRole("button", { name: "Mock video auswählen" }));
-  expect(onChange).toHaveBeenLastCalledWith(
-    expect.objectContaining({
-      items: [
-        expect.objectContaining({
-          media: {
-            type: "video",
-            url: "https://cdn.example.test/film.mp4",
-            alt: "film.mov",
-          },
-        }),
-      ],
-    }),
-  );
-
+  expect(latest().items[1]).toEqual(expect.objectContaining({ id: "two", title: "Neu" }));
   expect(screen.getByRole("toolbar", { name: "Format" })).toBeInTheDocument();
 });
 
-it("accepts videos without relying on a generated poster", () => {
-  const value: AccordionValue = {
-    allowMultiple: false,
-    items: [{ id: "one", title: "Alt", subtitle: "", media: null, content: emptyValue() }],
-  };
-  const onChange = jest.fn();
-  render(<AccordionEditor value={value} onChange={onChange} />);
+it("adds entries from the sidebar", () => {
+  const { latest } = setup({ allowMultiple: false, items: [] });
 
-  fireEvent.click(screen.getByRole("button", { name: "Video oder Bild auswählen" }));
-  fireEvent.click(screen.getByRole("button", { name: "Video ohne Poster auswählen" }));
+  fireEvent.click(screen.getByRole("button", { name: "Neuer Eintrag" }));
 
-  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-  expect(onChange).toHaveBeenLastCalledWith(
-    expect.objectContaining({
-      items: [
-        expect.objectContaining({
-          media: { type: "video", url: "https://cdn.example.test/pending.mp4", alt: "pending.mov" },
-        }),
-      ],
-    }),
-  );
+  expect(latest().items).toHaveLength(1);
+  expect(screen.getByRole("heading", { name: "Eintrag 1 von 1" })).toBeInTheDocument();
+});
+
+it("switches multi-open in the inspector", () => {
+  const { latest } = setup(twoItems());
+
+  fireEvent.click(screen.getByRole("switch", { name: /Mehrere Einträge gleichzeitig öffnen/ }));
+
+  expect(latest().allowMultiple).toBe(true);
+});
+
+it("picks a video as visual from the media library", () => {
+  const { latest } = setup(twoItems());
+
+  fireEvent.click(screen.getByRole("button", { name: "Visual: Bild oder Video wählen" }));
+  fireEvent.click(screen.getByRole("button", { name: "Mock Video auswählen" }));
+
+  expect(latest().items[0]!.media).toEqual({ type: "video", url: "https://cdn.example.test/film.mp4" });
 });

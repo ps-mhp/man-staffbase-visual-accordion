@@ -11,12 +11,9 @@ import { BlockType, EditorValue, RichElement, RichNode, RichText, STYLE_MARKS } 
 
 const BLOCK_TAGS: Record<BlockType, keyof React.JSX.IntrinsicElements> = {
   p: "p",
-  h1: "h1",
   h2: "h2",
   h3: "h3",
   h4: "h4",
-  h5: "h5",
-  h6: "h6",
   blockquote: "blockquote",
   ul: "ul",
   ol: "ol",
@@ -25,6 +22,7 @@ const BLOCK_TAGS: Record<BlockType, keyof React.JSX.IntrinsicElements> = {
   hr: "hr",
   code_block: "pre",
   code_line: "div",
+  img: "figure",
 };
 
 function styleFromMarks(node: RichText): React.CSSProperties | undefined {
@@ -67,12 +65,19 @@ function renderNode(node: RichNode, key: number): ReactNode {
   const blockType = element.type as BlockType;
   const Tag = BLOCK_TAGS[blockType];
   if (Tag === "hr") return <hr key={key} />;
+  if (element.type === "img") {
+    return (
+      <figure key={key} className="visual-accordion__image" style={element.align === undefined ? undefined : { textAlign: element.align }}>
+        <img src={element.url} alt={element.alt ?? ""} loading="lazy" />
+      </figure>
+    );
+  }
 
   const style: React.CSSProperties = {};
   if (element.align !== undefined) style.textAlign = element.align;
   if (element.indent !== undefined) style.marginInlineStart = `${element.indent * 1.5}em`;
   return (
-    <Tag key={key} style={Object.keys(style).length === 0 ? undefined : style}>
+    <Tag key={key} data-typo={element.typo} style={Object.keys(style).length === 0 ? undefined : style}>
       {children}
     </Tag>
   );

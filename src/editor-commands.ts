@@ -9,22 +9,30 @@
 import type { PlateEditor } from "platejs/react";
 import { toggleCodeBlock } from "@platejs/code-block";
 import { upsertLink } from "@platejs/link";
-import { MARKS, STYLE_MARKS, TextAlign, isSafeUrl } from "./editor-value";
+import { MARKS, PARAGRAPH_TYPOS, ParagraphTypo, STYLE_MARKS, TextAlign, isSafeUrl } from "./editor-value";
 
-export const BLOCK_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
-  { value: "p", label: "Fließtext" },
-  { value: "h1", label: "Überschrift 1" },
-  { value: "h2", label: "Überschrift 2" },
-  { value: "h3", label: "Überschrift 3" },
-  { value: "h4", label: "Überschrift 4" },
-  { value: "h5", label: "Überschrift 5" },
-  { value: "h6", label: "Überschrift 6" },
+export interface StyleOption {
+  value: string;
+  label: string;
+}
+
+/** Die Textstufen der MAN Typo-Skala wie in „Content Designer Extensions“. */
+export const TYPO_SCALE: readonly StyleOption[] = [
+  { value: "h2", label: "H2 28/1,3" },
+  { value: "h3", label: "H3 24/1,3" },
+  { value: "h4", label: "H4 20/1,3" },
+  { value: "body-l", label: "Body L 18/1,5" },
+  { value: "body-m", label: "Body M 16/1,5" },
+  { value: "body-s", label: "Body S 14/1,5" },
+  { value: "body-xs", label: "Body XS 12/1,5" },
+];
+
+export const OTHER_STYLES: readonly StyleOption[] = [
   { value: "blockquote", label: "Zitat" },
   { value: "code_block", label: "Codeblock" },
 ];
 
-export const FONT_SIZES: readonly number[] = [12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60, 72];
-export const DEFAULT_FONT_SIZE = 16;
+const HEADINGS = new Set(["h2", "h3", "h4"]);
 const LINK_TYPE = "a";
 
 type ToggleTransforms = Record<string, { toggle?: () => void } | undefined>;
@@ -45,22 +53,20 @@ export function currentBlockType(editor: PlateEditor): string {
 
 export function blockOptionOf(type: string): string {
   if (type === "code_line") return "code_block";
-  return BLOCK_OPTIONS.some((option) => option.value === type) ? type : "p";
+  return HEADINGS.has(type) || type === "blockquote" || type === "code_block" ? type : "p";
+}
+
+/** Die Stufe am Cursor: Überschrift, Absatzstufe (Body M ohne Angabe), Zitat oder Code. */
+export function currentStyle(editor: PlateEditor): string {
+  const block = blockOptionOf(currentBlockType(editor));
+  if (block !== "p") return block;
+  const node = editor.api.block()?.[0] as { typo?: ParagraphTypo } | undefined;
+  return node?.typo ?? "body-m";
 }
 
 export function currentAlign(editor: PlateEditor): TextAlign {
   const node = editor.api.block()?.[0] as { align?: TextAlign } | undefined;
   return node?.align ?? "left";
-}
-
-export function readFontSize(raw: unknown): number {
-  if (typeof raw !== "string") return DEFAULT_FONT_SIZE;
-  const size = Number.parseFloat(raw);
-  return Number.isFinite(size) ? Math.round(size) : DEFAULT_FONT_SIZE;
-}
-
-export function fontSizeOptions(current: number): number[] {
-  return FONT_SIZES.includes(current) ? [...FONT_SIZES] : [...FONT_SIZES, current].sort((a, b) => a - b);
 }
 
 export function toggleMark(editor: PlateEditor, key: string): void {
@@ -78,11 +84,6 @@ export function toggleMark(editor: PlateEditor, key: string): void {
 export function setStyleMark(editor: PlateEditor, key: string, next: string | undefined): void {
   if (next === undefined || next === "") editor.tf.removeMarks(key);
   else editor.tf.addMarks({ [key]: next });
-}
-
-export function setFontSize(editor: PlateEditor, next: number): void {
-  const clamped = Math.min(Math.max(Math.round(next), 8), 144);
-  setStyleMark(editor, "fontSize", clamped === DEFAULT_FONT_SIZE ? undefined : `${clamped}px`);
 }
 
 function leaveContainers(editor: PlateEditor): void {
@@ -105,6 +106,37 @@ export function setBlockType(editor: PlateEditor, type: string): void {
   } else if (current !== type) {
     transforms[type]?.toggle?.();
   }
+}
+
+const isTextBlock = (editor: PlateEditor) => (node: unknown): boolean =>
+  editor.api.isBlock(node as never) && ["p", ...HEADINGS].includes((node as { type?: string }).type ?? "");
+
+/** Setzt eine Stufe aus `TYPO_SCALE` oder `OTHER_STYLES`. */
+export function setStyle(editor: PlateEditor, style: string): void {
+  if (currentStyle(editor) === style) return;
+  const typo = PARAGRAPH_TYPOS.find((step) => step === style);
+  setBlockType(editor, typo !== undefined || style === "body-m" ? "p" : style);
+  if (typo !== undefined) editor.tf.setNodes({ typo } as never, { match: isTextBlock(editor) });
+  else editor.tf.unsetNodes("typo", { match: isTextBlock(editor) });
+}
+
+export interface InsertedImage {
+  url: string;
+  alt?: string;
+}
+
+/** Ein Bild als eigener Block am Cursor, sonst am Ende; danach geht es mit Text weiter. */
+export function insertImage(editor: PlateEditor, image: InsertedImage): boolean {
+  const url = image.url.trim();
+  if (!/^(https?:\/\/|\/(?!\/))/i.test(url)) return false;
+  const node = { type: "img", url, ...(image.alt?.trim() ? { alt: image.alt.trim() } : {}), children: [{ text: "" }] };
+  const paragraph = { type: "p", children: [{ text: "" }] };
+  if (editor.selection === null) {
+    editor.tf.insertNodes([node, paragraph] as never, { at: [editor.children.length] });
+  } else {
+    editor.tf.insertNodes([node, paragraph] as never);
+  }
+  return true;
 }
 
 export function setAlign(editor: PlateEditor, align: TextAlign): void {

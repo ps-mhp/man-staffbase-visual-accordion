@@ -2,8 +2,6 @@
  * Copyright 2026, MHP Management und IT-Beratung GmbH and contributors.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *     http://www.apache.org/licenses/LICENSE-2.0
  */
 
 import React from "react";
@@ -37,4 +35,21 @@ it("renders only sanitized editor nodes and treats author text as text", () => {
   expect(container.querySelector("img")).toBeNull();
   expect(container.querySelector("a")).toBeNull();
   expect(container.textContent).not.toContain("alert(1)");
+});
+
+it("renders typo scale steps and images", () => {
+  const { container } = render(
+    <RichContent
+      value={[
+        { type: "h2", children: [{ text: "Titel" }] },
+        { type: "p", typo: "body-s", children: [{ text: "Klein" }] },
+        { type: "img", url: "https://cdn.example.test/a.jpg", alt: "Lkw", children: [{ text: "" }] },
+      ]}
+    />,
+  );
+
+  expect(screen.getByRole("heading", { level: 2, name: "Titel" })).toBeInTheDocument();
+  expect(screen.getByText("Klein")).toHaveAttribute("data-typo", "body-s");
+  expect(screen.getByRole("img", { name: "Lkw" })).toHaveAttribute("src", "https://cdn.example.test/a.jpg");
+  expect(container.querySelector("img")?.closest("figure")).not.toBeNull();
 });

@@ -10,49 +10,59 @@ import React, { ReactElement, useCallback, useLayoutEffect, useRef, useState } f
 import { Plate, PlateContent, usePlateEditor } from "platejs/react";
 import type { PlateEditor as PlateEditorType } from "platejs/react";
 import type { Value } from "platejs";
-import { ConfigWorkspace } from "@man/config-ui/layout/config-workspace";
 import { useHotStyle } from "@shared/hot-style";
 import { EditorToolbar } from "./editor-toolbar";
 import { EditorValue } from "./editor-value";
 import { useLinkPanel } from "./link-panel";
-import { applyLink, linkAtSelection, selectedText } from "./editor-commands";
+import { InsertedImage, applyLink, insertImage, linkAtSelection, selectedText } from "./editor-commands";
 import { COMPONENTS, PLUGINS } from "./plate-setup";
 import editorCss from "./styles/editor.scss";
+import fontsCss from "./styles/fonts.scss";
 import richContentCss from "./styles/rich-content.scss";
+
+const FONTS_MARKER = "data-visual-accordion-fonts";
+
+/** Ein Shadow Root ignoriert `@font-face`; die Schriften gehören ins Dokument. */
+function useDocumentFonts(): void {
+  useLayoutEffect(() => {
+    if (document.head.querySelector(`style[${FONTS_MARKER}]`) !== null) return;
+    const style = document.createElement("style");
+    style.setAttribute(FONTS_MARKER, "");
+    style.textContent = fontsCss;
+    document.head.appendChild(style);
+  }, []);
+}
 
 export interface PlateEditorProps {
   value: EditorValue;
   onChange: (value: EditorValue) => void;
+  onPickImage?: PickImage;
 }
 
 function Sheet({ editor }: { editor: PlateEditorType }): ReactElement {
   const focusEnd = (event: React.MouseEvent<HTMLElement>): void => {
-    const target = event.target as HTMLElement;
-    if (target.closest("[contenteditable]") !== null) return;
-    const area = event.currentTarget.getBoundingClientRect();
-    const onScrollbar =
-      event.clientX - area.left > event.currentTarget.clientWidth ||
-      event.clientY - area.top > event.currentTarget.clientHeight;
-    if (target === event.currentTarget && onScrollbar) return;
+    if ((event.target as HTMLElement).closest("[contenteditable]") !== null) return;
     event.preventDefault();
     editor.tf.focus({ edge: "end" });
   };
 
   return (
-    <div className="min-h-0 flex-1 overflow-auto bg-secondary px-6 py-8 max-sm:px-3 max-sm:py-4" onMouseDown={focusEnd}>
-      <div className="mx-auto box-border w-full max-w-[760px] border bg-background px-12 py-10 max-sm:px-5 max-sm:py-6 focus-within:ring-[3px] focus-within:ring-ring/20">
-        <PlateContent className="visual-accordion-editor__editable visual-accordion__content" placeholder="Text eingeben …" aria-label="Text" />
-      </div>
+    <div className="visual-accordion-editor__surface cursor-text px-5 py-4" data-testid="visual-accordion-editor-surface" onMouseDown={focusEnd}>
+      <PlateContent className="visual-accordion-editor__editable visual-accordion__content" placeholder="Text eingeben …" aria-label="Text" />
     </div>
   );
 }
 
+/** Fragt nach einem Bild; `insert` setzt es an den Cursor. */
+export type PickImage = (insert: (image: InsertedImage) => void) => void;
+
 interface SurfaceProps {
   initialValue: EditorValue;
   onChange: (value: EditorValue) => void;
+  onPickImage?: PickImage;
 }
 
-function Surface({ initialValue, onChange }: SurfaceProps): ReactElement {
+function Surface({ initialValue, onChange, onPickImage }: SurfaceProps): ReactElement {
   const editor = usePlateEditor({
     plugins: PLUGINS,
     components: COMPONENTS,
@@ -83,6 +93,14 @@ function Surface({ initialValue, onChange }: SurfaceProps): ReactElement {
     );
   };
 
+  const pickImage =
+    onPickImage === undefined
+      ? undefined
+      : (): void =>
+          onPickImage((image) => {
+            if (insertImage(editor, image)) run(() => undefined);
+          });
+
   return (
     <Plate
       editor={editor}
@@ -92,8 +110,8 @@ function Surface({ initialValue, onChange }: SurfaceProps): ReactElement {
       }}
       onSelectionChange={refresh}
     >
-      <div className="flex h-full min-h-0 flex-col">
-        <EditorToolbar editor={editor} run={run} onLink={openLink} />
+      <div className="flex flex-col">
+        <EditorToolbar editor={editor} run={run} onLink={openLink} onImage={pickImage} />
         {link.inline}
         <Sheet editor={editor} />
       </div>
@@ -122,17 +140,16 @@ function useExternalValue(
   return { seed, emit };
 }
 
-export default function PlateEditor({ value, onChange }: PlateEditorProps): ReactElement {
+export default function PlateEditor({ value, onChange, onPickImage }: PlateEditorProps): ReactElement {
   const hotEditorCss = useHotStyle(editorCss, "visual-accordion", "styles/editor.scss");
   const hotContentCss = useHotStyle(richContentCss, "visual-accordion", "styles/rich-content.scss");
   const { seed, emit } = useExternalValue(value, onChange);
+  useDocumentFonts();
 
   return (
-    <div className="flex h-full min-h-0 flex-col" data-testid="visual-accordion-rich-editor">
+    <div className="rounded-md border bg-background focus-within:ring-[3px] focus-within:ring-ring/20" data-testid="visual-accordion-rich-editor">
       <style>{`${hotEditorCss}\n${hotContentCss}`}</style>
-      <ConfigWorkspace className="min-h-0 flex-1">
-        <Surface key={seed.key} initialValue={seed.value} onChange={emit} />
-      </ConfigWorkspace>
+      <Surface key={seed.key} initialValue={seed.value} onChange={emit} onPickImage={onPickImage} />
     </div>
   );
 }

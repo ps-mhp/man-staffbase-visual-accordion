@@ -7,18 +7,15 @@
  */
 
 import React, { ReactElement } from "react";
-import { PlateElement, PlateLeaf } from "platejs/react";
+import { PlateElement, PlateLeaf, createPlatePlugin } from "platejs/react";
 import type { PlateElementProps, PlateLeafProps } from "platejs/react";
 import {
   BlockquotePlugin,
   BoldPlugin,
   CodePlugin,
-  H1Plugin,
   H2Plugin,
   H3Plugin,
   H4Plugin,
-  H5Plugin,
-  H6Plugin,
   HighlightPlugin,
   HorizontalRulePlugin,
   ItalicPlugin,
@@ -28,7 +25,7 @@ import {
   SuperscriptPlugin,
   UnderlinePlugin,
 } from "@platejs/basic-nodes/react";
-import { FontBackgroundColorPlugin, FontColorPlugin, FontSizePlugin } from "@platejs/basic-styles/react";
+import { FontBackgroundColorPlugin, FontColorPlugin } from "@platejs/basic-styles/react";
 import { IndentPlugin } from "@platejs/indent/react";
 import { CodeBlockPlugin, CodeLinePlugin } from "@platejs/code-block/react";
 import {
@@ -44,11 +41,18 @@ import { TextAlign } from "./editor-value";
 const block =
   (tag: keyof React.JSX.IntrinsicElements) =>
   (props: PlateElementProps): ReactElement => {
-    const element = props.element as { align?: TextAlign; indent?: number };
+    const element = props.element as { align?: TextAlign; indent?: number; typo?: string };
     const style: React.CSSProperties = {};
     if (element.align !== undefined) style.textAlign = element.align;
     if (element.indent !== undefined && element.indent > 0) style.marginInlineStart = `${element.indent * 1.5}em`;
-    return <PlateElement {...props} as={tag as "div"} style={Object.keys(style).length > 0 ? style : undefined} />;
+    return (
+      <PlateElement
+        {...props}
+        as={tag as "div"}
+        attributes={{ ...props.attributes, "data-typo": element.typo } as typeof props.attributes}
+        style={Object.keys(style).length > 0 ? style : undefined}
+      />
+    );
   };
 
 const mark =
@@ -72,14 +76,26 @@ function HorizontalRuleElement(props: PlateElementProps): ReactElement {
   );
 }
 
+function ImageElement(props: PlateElementProps): ReactElement {
+  const element = props.element as { url?: string; alt?: string; align?: TextAlign };
+  return (
+    <PlateElement {...props} as="figure" className="visual-accordion__image" style={element.align === undefined ? undefined : { textAlign: element.align }}>
+      <div contentEditable={false}>
+        <img src={element.url} alt={element.alt ?? ""} />
+      </div>
+      {props.children}
+    </PlateElement>
+  );
+}
+
+/** Ein Bild als eigener, nicht beschreibbarer Block. */
+export const ImagePlugin = createPlatePlugin({ key: "img", node: { isElement: true, isVoid: true } });
+
 export const COMPONENTS = {
   p: block("p"),
-  h1: block("h1"),
   h2: block("h2"),
   h3: block("h3"),
   h4: block("h4"),
-  h5: block("h5"),
-  h6: block("h6"),
   blockquote: block("blockquote"),
   ul: block("ul"),
   ol: block("ol"),
@@ -88,6 +104,7 @@ export const COMPONENTS = {
   code_block: block("pre"),
   code_line: block("div"),
   hr: HorizontalRuleElement,
+  img: ImageElement,
   a: LinkElement,
   bold: mark("strong"),
   italic: mark("em"),
@@ -100,17 +117,15 @@ export const COMPONENTS = {
   subscript: mark("sub"),
 };
 
-const INDENTABLE = ["p", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote"];
+const INDENTABLE = ["p", "h2", "h3", "h4", "blockquote"];
 
 export const PLUGINS = [
-  H1Plugin,
   H2Plugin,
   H3Plugin,
   H4Plugin,
-  H5Plugin,
-  H6Plugin,
   BlockquotePlugin,
   HorizontalRulePlugin,
+  ImagePlugin,
   CodeBlockPlugin,
   CodeLinePlugin,
   BoldPlugin,
@@ -124,7 +139,6 @@ export const PLUGINS = [
   SubscriptPlugin,
   FontColorPlugin,
   FontBackgroundColorPlugin,
-  FontSizePlugin,
   IndentPlugin.configure({ inject: { targetPlugins: INDENTABLE } }),
   ListPlugin,
   BulletedListPlugin,

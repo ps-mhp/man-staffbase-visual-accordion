@@ -4,166 +4,149 @@
  * you may not use this file except in compliance with the License.
  */
 
-import React, { ReactElement, useMemo, useRef, useState } from "react";
-import { Button } from "@man/config-ui/primitives/button";
-import { Field } from "@man/config-ui/form/field";
-import { Input } from "@man/config-ui/primitives/input";
-import { createMediaClient } from "@shared/media/media-client";
-import { MediaPicker, PickedMedia } from "@shared/media/media-picker";
-import { AccordionItem, AccordionValue } from "./accordion-value";
+import React, { ReactElement, useCallback, useMemo, useState } from "react";
+import { ConfigWorkspace } from "@man/config-ui/layout/config-workspace";
+import { useConfigShell } from "@man/config-ui/shell/shell-context";
+import { MediaClient, createMediaClient } from "@shared/media/media-client";
+import { PickedMedia } from "@shared/media/media-picker";
+import { useMediaPanel } from "@shared/media/use-media-panel";
+import { AccordionItem, AccordionMedia, AccordionValue } from "./accordion-value";
 import { emptyValue } from "./editor-value";
-import PlateEditor from "./plate-editor";
+import { AccordionInspector } from "./editors/accordion-inspector";
+import { EntryMain } from "./editors/entry-main";
+import { EntrySidebar } from "./editors/entry-sidebar";
+import type { PickImage } from "./plate-editor";
+import { VisualAccordion } from "./visual-accordion";
 
 export interface AccordionEditorProps {
   value: AccordionValue;
   onChange: (value: AccordionValue) => void;
+  mediaClient?: MediaClient;
 }
 
-function itemId(sequence: number): string {
-  const randomId = globalThis.crypto?.randomUUID?.();
-  return randomId === undefined ? `item-${Date.now()}-${sequence}` : `item-${randomId}`;
+export function moveItem(items: AccordionItem[], from: number, by: -1 | 1): AccordionItem[] {
+  const to = from + by;
+  if (to < 0 || to >= items.length) return items;
+  const next = [...items];
+  [next[from], next[to]] = [next[to]!, next[from]!];
+  return next;
 }
 
-export function AccordionEditor({ value, onChange }: AccordionEditorProps): ReactElement {
-  const [selectedId, setSelectedId] = useState<string | null>(() => value.items[0]?.id ?? null);
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const sequence = useRef(0);
-  const client = useMemo(() => createMediaClient(), []);
-  const selected = value.items.find((item) => item.id === selectedId);
+/** Die Einträge in der Reihenfolge der Kennungen; Unbekanntes fällt weg, Fehlendes bleibt hinten. */
+export function orderItems(items: readonly AccordionItem[], ids: readonly string[]): AccordionItem[] {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const ordered = ids.flatMap((id) => byId.get(id) ?? []);
+  const placed = new Set(ids);
+  return [...ordered, ...items.filter((item) => !placed.has(item.id))];
+}
 
-  const updateValue = (next: AccordionValue): void => onChange(next);
-  const updateItem = (patch: Partial<AccordionItem>): void => {
-    if (selected === undefined) return;
-    updateValue({
-      ...value,
-      items: value.items.map((item) => (item.id === selected.id ? { ...item, ...patch } : item)),
+function newItemId(): string {
+  const random = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return `item-${random}`;
+}
+
+const emptyItem = (): AccordionItem => ({ id: newItemId(), title: "", subtitle: "", media: null, content: emptyValue() });
+
+function pickedVisual(media: PickedMedia): AccordionMedia {
+  return { type: media.type === "video" ? "video" : "image", url: media.url };
+}
+
+/** Wählt per Kennung; verschwindet der Eintrag, rückt der an seiner Stelle nach. */
+function useSelection(items: readonly AccordionItem[]) {
+  const [selection, setSelection] = useState<{ id: string | null; index: number }>({ id: items[0]?.id ?? null, index: 0 });
+  const found = items.findIndex((item) => item.id === selection.id);
+  const index = found >= 0 ? found : items.length === 0 ? -1 : Math.min(Math.max(selection.index, 0), items.length - 1);
+  const select = useCallback((id: string): void => setSelection({ id, index: items.findIndex((item) => item.id === id) }), [items]);
+  return { index, item: index >= 0 ? items[index] : undefined, select };
+}
+
+function PreviewStage({ value }: { value: AccordionValue }): ReactElement {
+  return (
+    // `inert`: die Vorschau ist zum Ansehen da, nicht zum Bedienen.
+    <div inert data-testid="visual-accordion-preview">
+      {value.items.length === 0 ? (
+        <p className="p-6 text-sm text-muted-foreground">Noch keine Einträge. Ohne Einträge erscheint das Accordion auf der Seite nicht.</p>
+      ) : (
+        <VisualAccordion config={value} />
+      )}
+    </div>
+  );
+}
+
+export function AccordionEditor({ value, onChange, mediaClient }: AccordionEditorProps): ReactElement {
+  const { issuesVisible } = useConfigShell();
+  const client = useMemo(() => mediaClient ?? createMediaClient(), [mediaClient]);
+  const media = useMediaPanel(client);
+  const { items } = value;
+  const { index, item, select } = useSelection(items);
+  const setItems = (next: AccordionItem[]): void => onChange({ ...value, items: next });
+  const patchItem = (id: string, patch: Partial<AccordionItem>): void =>
+    setItems(items.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)));
+
+  const add = (): void => {
+    const fresh = emptyItem();
+    setItems([...items, fresh]);
+    select(fresh.id);
+  };
+  const duplicate = (): void => {
+    if (item === undefined) return;
+    const copy = { ...item, id: newItemId() };
+    setItems([...items.slice(0, index + 1), copy, ...items.slice(index + 1)]);
+    select(copy.id);
+  };
+  const remove = (): void => {
+    if (item === undefined) return;
+    const rest = items.filter((entry) => entry.id !== item.id);
+    setItems(rest);
+    const next = rest[Math.min(index, rest.length - 1)];
+    if (next !== undefined) select(next.id);
+  };
+  const pickVisual = (): void => {
+    if (item === undefined) return;
+    const itemId = item.id;
+    media.openMedia({
+      title: `Visual für Eintrag ${index + 1}`,
+      accept: ["image", "video"],
+      onSelect: (picked) => patchItem(itemId, { media: pickedVisual(picked) }),
     });
   };
-
-  const addItem = (): void => {
-    sequence.current += 1;
-    const item: AccordionItem = {
-      id: itemId(sequence.current),
-      title: `Eintrag ${value.items.length + 1}`,
-      subtitle: "",
-      media: null,
-      content: emptyValue(),
-    };
-    updateValue({ ...value, items: [...value.items, item] });
-    setSelectedId(item.id);
-  };
-
-  const removeItem = (): void => {
-    if (selected === undefined) return;
-    const remaining = value.items.filter((item) => item.id !== selected.id);
-    updateValue({ ...value, items: remaining });
-    setSelectedId(remaining[0]?.id ?? null);
-  };
-
-  const pickMedia = (media: PickedMedia): void => {
-    if (selected === undefined) return;
-    const picked = media.type === "video"
-      ? { type: "video" as const, url: media.url, alt: media.alt ?? media.fileName }
-      : { type: "image" as const, url: media.url, alt: media.alt ?? media.fileName };
-    updateItem({ media: picked });
-    setPickerOpen(false);
-  };
+  const pickImage: PickImage = (insert) =>
+    media.openMedia({
+      title: "Bild im Inhalt",
+      accept: ["image"],
+      onSelect: (picked) => insert({ url: picked.url, alt: picked.alt }),
+    });
 
   return (
-    <div className="flex min-h-0 flex-col gap-5 p-5" data-testid="visual-accordion-editor">
-      <label className="flex items-center gap-2 text-sm font-medium">
-        <input
-          type="checkbox"
-          checked={value.allowMultiple}
-          aria-label="Mehrere Einträge gleichzeitig öffnen"
-          onChange={(event) => updateValue({ ...value, allowMultiple: event.currentTarget.checked })}
+    <div className="flex h-full min-h-0 w-full flex-1 flex-col" data-testid="visual-accordion-editor">
+      <ConfigWorkspace
+        className="flex-1"
+        sidebar={
+          <EntrySidebar
+            items={items}
+            selectedId={item?.id}
+            onSelect={select}
+            onAdd={add}
+            onReorder={(ids) => setItems(orderItems(items, ids))}
+          />
+        }
+        inspector={<AccordionInspector value={value} onChange={onChange} />}
+        preview={<PreviewStage value={value} />}
+      >
+        <EntryMain
+          item={item}
+          position={index}
+          total={items.length}
+          issuesVisible={issuesVisible}
+          onChange={(next) => setItems(items.map((entry) => (entry.id === next.id ? next : entry)))}
+          onMove={(by) => setItems(moveItem(items, index, by))}
+          onDuplicate={duplicate}
+          onRemove={remove}
+          onPickVisual={pickVisual}
+          onPickImage={pickImage}
         />
-        Mehrere Einträge gleichzeitig öffnen
-      </label>
-
-      <div className="grid min-h-0 gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
-        <aside aria-label="Accordion-Einträge" className="flex min-h-0 flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold">Einträge</h2>
-            <Button type="button" size="sm" onClick={addItem}>
-              Eintrag hinzufügen
-            </Button>
-          </div>
-          <div className="flex min-h-0 flex-col gap-1 overflow-y-auto" role="list">
-            {value.items.map((item, index) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={item.id === selectedId}
-                className="rounded-md border px-3 py-2 text-left text-sm hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
-                onClick={() => setSelectedId(item.id)}
-              >
-                {item.title || `Eintrag ${index + 1}`}
-              </button>
-            ))}
-          </div>
-        </aside>
-
-        {selected === undefined ? (
-          <div className="grid min-h-48 place-items-center rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
-            Noch keine Einträge. Fügen Sie einen Eintrag hinzu.
-          </div>
-        ) : (
-          <section aria-label={`Eintrag bearbeiten: ${selected.title}`} className="flex min-h-0 flex-col gap-4">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-base font-semibold">Eintrag bearbeiten</h2>
-              <Button type="button" variant="outline" size="sm" onClick={removeItem}>
-                Eintrag löschen
-              </Button>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Titel" required>
-                <Input
-                  aria-label="Titel"
-                  value={selected.title}
-                  onChange={(event) => updateItem({ title: event.target.value })}
-                />
-              </Field>
-              <Field label="Untertitel">
-                <Input
-                  aria-label="Untertitel"
-                  value={selected.subtitle}
-                  onChange={(event) => updateItem({ subtitle: event.target.value })}
-                />
-              </Field>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Button type="button" variant="outline" onClick={() => setPickerOpen(true)}>
-                Video oder Bild auswählen
-              </Button>
-              {selected.media !== null && (
-                <>
-                  <span className="text-sm text-muted-foreground">
-                    {selected.media.type === "video" ? "Video" : "Bild"}: {selected.media.alt ?? selected.media.url}
-                  </span>
-                  <Button type="button" variant="ghost" onClick={() => updateItem({ media: null })}>
-                    Medium entfernen
-                  </Button>
-                </>
-              )}
-            </div>
-            <div className="min-h-0 flex-1 overflow-hidden rounded-md border">
-              <PlateEditor value={selected.content} onChange={(content) => updateItem({ content })} />
-            </div>
-          </section>
-        )}
-      </div>
-
-      {pickerOpen && (
-        <MediaPicker
-          client={client}
-          accept={["image", "video"]}
-          onSelect={pickMedia}
-          onClose={() => setPickerOpen(false)}
-        />
-      )}
+      </ConfigWorkspace>
+      {media.overlay}
     </div>
   );
 }

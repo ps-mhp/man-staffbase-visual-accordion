@@ -9,6 +9,7 @@ import { PanelsTopLeft } from "lucide-react";
 import { FieldModalShellOptions, startFieldModalInjector } from "@shared/config-modal";
 import { CONFIG_ATTRIBUTE } from "./configuration-schema";
 import { AccordionValue, parseAccordionValue, serializeAccordionValue } from "./accordion-value";
+import { validateAccordion } from "./accordion-validation";
 
 const loadEditor = () => import("./accordion-editor").then((module) => ({ default: module.AccordionEditor }));
 const LazyEditor = React.lazy(loadEditor);
@@ -18,12 +19,13 @@ export const accordionEditorShell: FieldModalShellOptions<AccordionValue> = {
   widgetName: "Visual Accordion",
   title: "Einträge bearbeiten",
   icon: PanelsTopLeft,
-  preview: false,
-  statusText: (draft) => `${draft.items.length} Einträge`,
+  preview: true,
+  statusText: (draft) => (draft.items.length === 1 ? "1 Eintrag" : `${draft.items.length} Einträge`),
+  validate: validateAccordion,
   help: React.createElement(
     "p",
     null,
-    "Legen Sie die Banner und Inhalte der Einträge fest. Videos zeigen nach dem Laden ihr erstes Bild und spielen nur stumm bei Maus-Hover; reduzierte Bewegung wird respektiert.",
+    "Links legen Sie die Einträge an und ordnen sie per Ziehen. In der Mitte stehen Titel, Untertitel, Visual und Inhalt des gewählten Eintrags; rechts, ob mehrere gleichzeitig offen sein dürfen. Videos zeigen ihr erstes Bild und spielen stumm, solange die Maus über dem Banner steht.",
   ),
 };
 
@@ -34,8 +36,6 @@ export function startAccordionEditorInjector(root: ParentNode = document): () =>
     reopenLabel: "Accordion bearbeiten",
     modalTestId: "visual-accordion-modal",
     reopenTestId: "visual-accordion-reopen",
-    panelClassName: "max-w-[1440px]",
-    bodyClassName: "min-h-0 p-0",
     parse: parseAccordionValue,
     serialize: serializeAccordionValue,
     shell: accordionEditorShell,
