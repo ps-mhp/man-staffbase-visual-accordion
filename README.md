@@ -1,15 +1,11 @@
 # Visual Accordion
 
-Lokales Staffbase-Widget im Meta-Repo. Es ist absichtlich nicht in `widgets.json`
-registriert: diese Liste setzt ein vorhandenes GitHub-Repository voraus und
-steuert Synchronisierung und Veröffentlichung. Dieses Widget hat derzeit keine
-Remote und wird weder synchronisiert noch released.
+Staffbase-Widget: Accordion mit Bild-/Video-Bannern (Video spielt nur bei
+Hover) und WYSIWYG-Inhalt. Gebaut und released wird aus dem Meta-Repo
+`man-staffbase-cms-extensions`.
 
 ```bash
-npm test -- --runInBand src/widgets/visual-accordion/src
-npm run type-check
+npm test -- src/widgets/visual-accordion
 npm run build -- --env widget=visual-accordion
+scripts/release.sh visual-accordion
 ```
-
-Der Build findet das Widget über `src/widgets/visual-accordion/src/index.tsx`.
-`src/widgets/` ist im Meta-Repo gitignored; die Quellen bleiben daher lokal.
