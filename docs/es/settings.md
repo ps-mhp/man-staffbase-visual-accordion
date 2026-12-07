@@ -1,4 +1,4 @@
-# Ajustes
+# Configuración
 
 ## Abrir varias entradas a la vez
 
@@ -8,15 +8,17 @@ se cierra la que estaba abierta hasta ese momento.
 
 ## Medio del banner
 
-Una entrada puede utilizar una imagen, un vídeo o ningún medio. El contenido multimedia es
+Una entrada puede incluir una imagen, un vídeo o ningún contenido multimedia. El contenido multimedia es
 decorativo; el título y el subtítulo siguen apareciendo como texto. En el caso de los vídeos, el
 navegador carga previamente la primera imagen del vídeo. Se reproducen sin sonido únicamente al
-pasar el ratón por encima, no en dispositivos táctiles; si está activada la opción
-«Reducir movimiento», la reproducción tampoco se inicia.
+pasar el cursor por encima, no en dispositivos táctiles; si se activa la opción
+«Reducir movimiento», la reproducción tampoco se activa.
 
 ## Contenido
 
-El editor WYSIWYG admite encabezados, párrafos, citas, bloques de código,
-listas con viñetas, numeraciones, enlaces, alineación, color de texto, resaltado y
-otros elementos de formato. Las direcciones de enlaces no seguras se descartan al guardar
-.
+El editor WYSIWYG utiliza la escala tipográfica de MAN, al igual que el editor de Staffbase con
+«Content Designer Extensions»: H2 (28/1,3), H3 (24/1,3), H4 (20/1,3),
+Body L (18/1,5), Body M (16/1,5), Body S (14/1,5) y Body XS (12/1,5).
+A esto se suman citas, bloques de código, enumeraciones, numeraciones, enlaces,
+alineación, color del texto, resaltado e imágenes de la biblioteca multimedia. Las
+direcciones de enlaces e imágenes que no sean seguras se descartan al guardar.

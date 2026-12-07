@@ -1,15 +1,17 @@
 # Passo dopo passo
 
 1. Inserite il widget Visual Accordion nel CMS.
-2. Aprite **Modifica accordion** e aggiungete una voce.
-3. Inserite titolo e sottotitolo.
-4. Tramite **Seleziona video o immagine**, scegliete un file multimediale dalla
-   libreria multimediale di Staffbase. Il banner mostra la prima immagine del video caricata; il video parte
-   in modalità muta solo al passaggio del mouse.
-5. Scrivete il contenuto utilizzando la barra di formattazione.
-6. Ripetete i passaggi per ulteriori voci e salvate le
-   modifiche.
+2. Aprite **Modifica Accordion** e create una voce a sinistra tramite
+   **Nuova voce**.
+3. Inserite il titolo e il sottotitolo.
+4. Sotto **Visual**, tramite **Seleziona immagine o video**, scegliete un file multimediale
+   dalla libreria di Staffbase. Il banner mostra la prima immagine del video caricato; un
+   video parte in muto solo al passaggio del mouse.
+5. Scrivete il contenuto utilizzando la barra di formattazione. Tramite **Inserisci immagine**
+   inserite nel testo le immagini dalla libreria.
+6. Ripetete i passaggi per ulteriori voci. Modificate l’ordine
+   trascinandole nell’elenco. Applicate le modifiche.
 
-Le voci si aprono chiuse nella pagina. Attivate **Apri più
-voci contemporaneamente** se desiderate che i lettori possano lasciare aperta più di una voce
-alla volta.
+Le voci si aprono chiuse nella pagina. Attivare a destra
+**Apri più voci contemporaneamente** se si desidera consentire ai lettori di
+tenere aperte più voci.

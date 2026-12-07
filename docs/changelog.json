@@ -1,6 +1,16 @@
 {
   "versions": [
     {
+      "version": "0.1.0-rc.2",
+      "date": "2026-12-07",
+      "entries": [
+        {
+          "type": "fix",
+          "text": "align modal with config-ui, add typo scale and images"
+        }
+      ]
+    },
+    {
       "version": "0.1.0-rc.1",
       "date": "2026-12-07",
       "entries": [

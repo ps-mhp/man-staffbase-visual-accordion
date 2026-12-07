@@ -15,7 +15,8 @@ znajduje się nad banerem. Na urządzeniach dotykowych odtwarzanie wideo nie roz
 
 ## Co widzisz w edytorze CMS
 
-Konfiguracja otwiera osobny edytor dla wpisów. Można tam
-edytować tytuł, podtytuł, obraz lub film, a także sformatowaną treść.
-Pasek formatowania obsługuje formaty akapitów, wyróżnienia, listy,
-wyrównanie, linki i kolory tekstu.
+Konfiguracja otwiera znany edytor: po lewej stronie lista wpisów,
+w środku tytuł, podtytuł, element wizualny i treść wybranego wpisu,
+po prawej stronie ustawienia akordeonu. Pasek formatowania oferuje
+skalę typograficzną MAN (od H2 do Body XS), podobnie jak w edytorze Staffbase, opcje wyróżniania,
+listy, wyrównanie, linki, kolory tekstu oraz obrazy z biblioteki multimediów.

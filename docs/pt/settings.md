@@ -1,22 +1,24 @@
 # Definições
 
-## Abrir várias entradas em simultâneo
+## Abrir várias entradas ao mesmo tempo
 
 Se esta definição estiver ativada, as entradas abertas permanecem visíveis quando se
 abre outra. Se estiver desativada, ao abrir uma entrada,
 a que estava aberta até então é fechada.
 
-## Meio de comunicação do banner
+## Mídia do banner
 
-Uma entrada pode utilizar uma imagem, um vídeo ou nenhum meio de comunicação. O meio é
+Uma entrada pode utilizar uma imagem, um vídeo ou nenhum meio. O meio é
 decorativo; o título e o subtítulo permanecem como texto. No caso dos vídeos, o
-navegador carrega previamente a primeira imagem do vídeo. Estes são reproduzidos exclusivamente quando
-se passa o cursor do rato por cima, não em dispositivos táteis; se a configuração
-«Reduzir movimento» estiver ativada, a reprodução também não ocorre.
+navegador carrega previamente a primeira imagem do vídeo. Estes são reproduzidos exclusivamente ao
+passar o cursor do rato por cima, não em dispositivos táteis; com a configuração
+«Reduzir movimento», a reprodução também não ocorre.
 
 ## Conteúdo
 
-O editor WYSIWYG suporta títulos, parágrafos, citações, blocos de código,
-enumerados, numerações, links, alinhamento, cor do texto, realce e
-outras marcações. Os endereços de links não seguros são rejeitados ao guardar
-.
+O editor WYSIWYG utiliza a escala tipográfica MAN, tal como o editor Staffbase com
+«Content Designer Extensions»: H2 (28/1,3), H3 (24/1,3), H4 (20/1,3),
+Body L (18/1,5), Body M (16/1,5), Body S (14/1,5) e Body XS (12/1,5).
+A isto acrescentam-se citações, blocos de código, enumerações, numerações, links,
+alinhamento, cor do texto, realce e imagens da biblioteca multimédia. Os
+endereços de links e imagens não seguros são descartados ao guardar.

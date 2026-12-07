@@ -11,7 +11,7 @@ tampoco se reproduce al pasar el ratón por encima.
 El widget precarga el vídeo para mostrar su primer fotograma y no utiliza
 una vista previa independiente de la biblioteca multimedia. Los navegadores pueden retrasar la precarga en dispositivos móviles
 o cuando se activan los ajustes de ahorro de datos; por lo tanto, hasta que se carguen los datos de la imagen,
-el banner puede aparecer sin imagen del vídeo.
+el banner puede aparecer sin la imagen del vídeo.
 
 ## ¿Por qué no aparece el widget en la lista central de widgets?
 

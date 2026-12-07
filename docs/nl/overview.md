@@ -8,14 +8,15 @@ uitgebreid opgemaakte WYSIWYG-inhoud, die bij het openen eronder verschijnt.
 
 Alle items zijn in eerste instantie gesloten. Een klik of een toetsaanslag
 opent de gewenste inhoud. De redactie kan bepalen of daarbij slechts één
-of meerdere inhoudsonderdelen tegelijkertijd mogen worden geopend.
+of meerdere inhoudselementen tegelijkertijd mogen worden geopend.
 
 Video’s tonen een voorbeeldafbeelding en worden alleen zonder geluid afgespeeld zolang de muisaanwijzer
 boven de banner staat. Op touch-apparaten wordt de video niet afgespeeld.
 
-## Wat u in de CMS-editor ziet
+## Wat u ziet in de CMS-editor
 
-De configuratie opent een aparte editor voor de items. Daar kunnen
-titels, ondertitels, afbeeldingen of video’s en opgemaakte inhoud worden bewerkt.
-De opmaakbalk ondersteunt alinea-opmaak, markeringen, lijsten,
-uitlijning, links en tekstkleuren.
+De configuratie opent de vertrouwde editor: links de lijst met items,
+in het midden de titel, ondertitel, afbeelding en inhoud van het geselecteerde item,
+rechts de instellingen van de accordeon. De opmaakbalk biedt de
+MAN Typo-schaal (H2 tot Body XS) zoals in de Staffbase-editor, markeringen,
+lijsten, uitlijning, links, tekstkleuren en afbeeldingen uit de mediabibliotheek.

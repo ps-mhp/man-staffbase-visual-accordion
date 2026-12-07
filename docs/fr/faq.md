@@ -13,8 +13,8 @@ pas d’aperçu séparé de la médiathèque. Les navigateurs peuvent retarder l
 ou lorsque le mode d’économie de données est activé ; tant que les données d’image ne sont pas chargées,
 la bannière peut donc s’afficher sans image vidéo.
 
-## Pourquoi le widget n’apparaît-il pas dans la liste centrale des widgets ?
+## Pourquoi le widget n'apparaît-il pas dans la liste centrale des widgets ?
 
 Le fichier `widgets.json` nécessite un dépôt GitHub existant et est utilisé pour la
 synchronisation et la publication. Ce widget est actuellement exclusivement
-local et n’y figure donc pas en tant que widget distant.
+local et n'y figure donc pas en tant que widget distant.

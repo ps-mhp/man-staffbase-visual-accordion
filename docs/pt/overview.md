@@ -15,7 +15,8 @@ se encontra sobre o banner. Em dispositivos táteis, a reprodução de vídeo n�
 
 ## O que vê no editor do CMS
 
-A configuração abre um editor próprio para as entradas. Aí é possível
-editar títulos, subtítulos, imagens ou vídeos, bem como conteúdo formatado.
-A barra de formatação suporta formatos de parágrafo, realces, listas,
-alinhamento, links e cores de texto.
+A configuração abre o editor habitual: à esquerda, a lista de entradas;
+ao centro, o título, o subtítulo, o elemento visual e o conteúdo da entrada selecionada;
+à direita, as definições do acordeão. A barra de formatação oferece a
+escala tipográfica MAN (H2 a Body XS), tal como no editor do Staffbase, realces,
+listas, alinhamento, links, cores de texto e imagens da biblioteca multimédia.

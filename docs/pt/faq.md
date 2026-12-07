@@ -10,7 +10,7 @@ a reprodução ao passar o cursor também é desativada.
 
 O widget pré-carrega o vídeo para mostrar o seu primeiro fotograma e não utiliza
 uma pré-visualização separada da biblioteca multimédia. Os navegadores podem atrasar o pré-carregamento em dispositivos móveis
-ou quando estão ativadas as definições de poupança de dados; por isso, até que os dados do fotograma estejam carregados,
+ou quando as definições de poupança de dados estão ativadas; por isso, até que os dados do fotograma estejam carregados,
 o banner pode aparecer sem a imagem do vídeo.
 
 ## Por que é que o widget não aparece na lista central de widgets?

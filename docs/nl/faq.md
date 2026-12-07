@@ -2,8 +2,8 @@
 
 ## Waarom wordt de video niet automatisch afgespeeld?
 
-Video’s starten uitsluitend wanneer je er met de muis overheen beweegt. Op touch-apparaten wordt de video niet
-automatisch afgespeeld; als de instelling „Beweging verminderen“ is ingeschakeld, wordt
+Video’s starten uitsluitend wanneer je er met de muis overheen beweegt. Op touchscreen-apparaten wordt de video niet
+automatisch afgespeeld; als de instelling ‘Beweging verminderen’ is ingeschakeld, wordt
 ook het afspelen bij het eroverheen bewegen onderdrukt.
 
 ## Waarom is het eerste videobeeld nog niet zichtbaar?
