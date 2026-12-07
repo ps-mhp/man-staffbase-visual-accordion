@@ -1,0 +1,11 @@
+{
+  "title": "Visual Accordion",
+  "summary": "Bilder oder Videos als aufklappbare Banner mit formatierten Inhalten präsentieren.",
+  "icon": "🖼️",
+  "pages": [
+    { "id": "overview", "title": "Übersicht", "file": "overview.md" },
+    { "id": "usage", "title": "Schritt für Schritt", "file": "usage.md" },
+    { "id": "settings", "title": "Einstellungen", "file": "settings.md" },
+    { "id": "faq", "title": "FAQ", "file": "faq.md" }
+  ]
+}

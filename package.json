@@ -1,0 +1,11 @@
+{
+  "name": "@man/visual-accordion",
+  "version": "0.0.0",
+  "description": "Staffbase-Widget: Accordion mit Bild-/Video-Bannern und WYSIWYG-Inhalt",
+  "author": "",
+  "license": "ISC",
+  "staffbase": {
+    "element": "visual-accordion",
+    "bundle": "dist/visual-accordion.js"
+  }
+}

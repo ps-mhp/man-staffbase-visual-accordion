@@ -1,0 +1,38 @@
+// Copyright 2026, MHP Management und IT-Beratung GmbH and contributors.
+// Licensed under the Apache License, Version 2.0 (the "License");
+// You may not use this file except in compliance with the License.
+
+@font-face {
+  font-family: "Man Europe";
+  src: url("@shared/fonts/ManEurope_Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Man Europe";
+  src: url("@shared/fonts/ManEurope_Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Man Europe Condensed";
+  src: url("@shared/fonts/ManEuropeCondensed_Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-stretch: condensed;
+  font-style: normal;
+  font-display: swap;
+}
+
+.visual-accordion-editor__editable {
+  min-height: 320px;
+  outline: none;
+}
+
+.visual-accordion-editor__editable [data-slate-placeholder="true"] {
+  color: var(--muted-foreground);
+  opacity: 1 !important;
+}

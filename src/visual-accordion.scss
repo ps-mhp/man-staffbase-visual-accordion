@@ -1,0 +1,139 @@
+.visual-accordion {
+  display: grid;
+  gap: 4px;
+}
+
+.visual-accordion__item {
+  min-width: 0;
+}
+
+.visual-accordion__heading {
+  margin: 0;
+}
+
+.visual-accordion__trigger {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 220px;
+  align-items: flex-end;
+  gap: 24px;
+  overflow: hidden;
+  border: 0;
+  padding: 28px clamp(20px, 5vw, 72px);
+  background: #39434a;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.visual-accordion__trigger:focus-visible {
+  z-index: 1;
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+}
+
+.visual-accordion__media,
+.visual-accordion__scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.visual-accordion__media {
+  object-fit: cover;
+  object-position: center;
+}
+
+.visual-accordion__scrim {
+  background: linear-gradient(90deg, rgb(0 0 0 / 68%), rgb(0 0 0 / 10%) 85%);
+  pointer-events: none;
+}
+
+.visual-accordion__copy,
+.visual-accordion__toggle {
+  position: relative;
+  z-index: 1;
+}
+
+.visual-accordion__copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.visual-accordion__title {
+  font-size: clamp(24px, 3vw, 40px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.visual-accordion__subtitle {
+  font-size: clamp(16px, 1.7vw, 22px);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.visual-accordion__toggle {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 75%);
+  border-radius: 50%;
+}
+
+.visual-accordion__toggle svg {
+  width: 24px;
+  height: 24px;
+  transition: transform 160ms ease;
+}
+
+.visual-accordion__trigger[aria-expanded="true"] .visual-accordion__toggle svg {
+  transform: rotate(180deg);
+}
+
+.visual-accordion__panel {
+  padding: 24px clamp(20px, 5vw, 72px);
+}
+
+.visual-accordion__content {
+  overflow-wrap: anywhere;
+}
+
+.visual-accordion__content > :first-child {
+  margin-top: 0;
+}
+
+.visual-accordion__content > :last-child {
+  margin-bottom: 0;
+}
+
+.visual-accordion__content img,
+.visual-accordion__content video {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visual-accordion__toggle svg {
+    transition: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .visual-accordion__trigger {
+    min-height: 180px;
+    gap: 12px;
+    padding: 20px;
+  }
+
+  .visual-accordion__toggle {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+}
