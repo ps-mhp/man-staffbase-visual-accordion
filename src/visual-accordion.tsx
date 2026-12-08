@@ -125,10 +125,15 @@ export function VisualAccordion({ config }: VisualAccordionProps): ReactElement 
               className="visual-accordion__panel"
               role="region"
               aria-labelledby={triggerId}
-              hidden={!isOpen}
+              inert={!isOpen}
+              data-state={isOpen ? "open" : "closed"}
               data-testid={`visual-accordion-panel-${item.id}`}
             >
-              <RichContent value={item.content} className="visual-accordion__content" />
+              <div className="visual-accordion__panel-clip">
+                <div className="visual-accordion__panel-body">
+                  <RichContent value={item.content} className="visual-accordion__content" />
+                </div>
+              </div>
             </div>
           </section>
         );

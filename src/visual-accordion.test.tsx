@@ -143,4 +143,29 @@ describe("VisualAccordion", () => {
     await user.keyboard(" ");
     expect(trigger).toHaveAttribute("aria-expanded", "true");
   });
+  it("animates the panel open and closed instead of toggling it instantly", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<VisualAccordion config={makeConfig(false)} />);
+    const trigger = screen.getByRole("button", { name: /Effizienz/ });
+    const panel = document.getElementById(trigger.getAttribute("aria-controls")!)!;
+    const css = Array.from(container.querySelectorAll("style"), (style) => style.textContent ?? "").join("\n");
+
+    expect(panel).not.toHaveAttribute("hidden");
+    expect(panel).toHaveAttribute("inert");
+    expect(panel).toHaveAttribute("data-state", "closed");
+    expect(css).toMatch(/\.visual-accordion__panel\s*\{[^}]*transition:[^;]*grid-template-rows/);
+
+    await user.click(trigger);
+    expect(panel).not.toHaveAttribute("inert");
+    expect(panel).toHaveAttribute("data-state", "open");
+  });
+
+  it("draws the toggle square, following the MAN CI", () => {
+    const { container } = render(<VisualAccordion config={makeConfig(false)} />);
+    const css = Array.from(container.querySelectorAll("style"), (style) => style.textContent ?? "").join("\n");
+    const toggleRules = css.match(/\.visual-accordion__toggle\s*\{[^}]*\}/g) ?? [];
+
+    expect(toggleRules.join("\n")).toMatch(/border-radius:\s*0/);
+    expect(css).not.toMatch(/border-radius:\s*50%/);
+  });
 });

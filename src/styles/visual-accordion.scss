@@ -125,7 +125,7 @@
   place-items: center;
   margin-left: auto;
   border: 2px solid #fff;
-  border-radius: 50%;
+  border-radius: 0 !important;
   background: rgb(0 0 0 / 20%);
   color: #fff;
   transition: background-color man(duration) man(ease), color man(duration) man(ease);
@@ -147,18 +147,53 @@
   transform: rotate(180deg);
 }
 
+// Auf- und Zuklappen über `grid-template-rows` 0fr → 1fr: animiert auf die
+// echte Inhaltshöhe, ohne sie zu messen. Geschlossen ist das Panel `inert`
+// und `visibility: hidden` (erst nach dem Zuklappen), also weder fokussierbar
+// noch für Screenreader sichtbar.
 .visual-accordion__panel {
-  padding: 32px clamp(20px, 4.7vw, 76px) 40px;
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows man(duration-slow) man(ease-move),
+    visibility 0s linear man(duration-slow);
 }
 
-.visual-accordion__panel[hidden] {
-  display: none !important;
+.visual-accordion__panel[data-state="open"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows man(duration-slow) man(ease-move),
+    visibility 0s;
+}
+
+.visual-accordion__panel-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.visual-accordion__panel-body {
+  padding: 32px clamp(20px, 4.7vw, 76px) 40px;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity man(duration-slow) man(ease),
+    transform man(duration-slow) man(ease-move);
+}
+
+.visual-accordion__panel[data-state="open"] .visual-accordion__panel-body {
+  opacity: 1;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .visual-accordion__media,
   .visual-accordion__toggle,
-  .visual-accordion__toggle svg {
+  .visual-accordion__toggle svg,
+  .visual-accordion__panel,
+  .visual-accordion__panel[data-state="open"],
+  .visual-accordion__panel-body {
     transition: none;
   }
 
@@ -188,7 +223,7 @@
     flex-basis: 40px;
   }
 
-  .visual-accordion__panel {
+  .visual-accordion__panel-body {
     padding: 24px 20px 32px;
   }
 }
